@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: media: data: blob:; media-src 'self' app: media: blob:; worker-src 'self' app: blob:; connect-src 'self' app: media: data: blob:">
+<title>FaceCast Recorder</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#111" stroke="none"/><rect x="7" y="9" width="18" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="21.5" cy="19.5" r="4.5" fill="#111" stroke="#fff" stroke-width="1.8"/><circle cx="10" cy="12" r="1.6" fill="#E8323C" stroke="none"/></svg></div>
+      <div><div class="brand-name">FaceCast</div><div class="brand-sub">Demo recorder</div></div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-view="record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Record</button>
+      <button class="nav-item" data-view="library"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l4.5 2.5-4.5 2.5z" fill="currentColor"/></svg>Library</button>
+      <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    </nav>
+    <div class="bg-jobs" id="bgJobs"></div>
+    <div class="sidebar-foot">
+      <div class="offline"><span class="dot-ok"></span><span>Works offline · v<span class="appVersion">1.0.0</span></span></div>
+      <a class="built-by" href="https://cogntix.com" target="_blank">Built by <b>Cogntix</b></a>
+    </div>
+  </aside>
+
+  <main>
+    <!-- RECORD -->
+    <section class="view active" id="view-record">
+      <div class="page-title rec-head">
+        <div><h1>New recording</h1><p>Pick what to record, check your face and mic, then press record.</p></div>
+        <div class="rec-go">
+          <button class="btn record" id="btnRecord"><span class="rec-dot"></span>Start recording</button>
+          <div class="hint">Ctrl+Shift+R start / stop · Ctrl+Shift+P pause</div>
+        </div>
+      </div>
+      <div class="record-grid">
+        <div class="col-main">
+          <div class="preview-area">
+            <div class="preview-wrap" id="previewWrap">
+              <canvas id="preview"></canvas>
+              <div class="preview-badge" id="outSizeBadge">1920 × 1080</div>
+              <div class="preview-live"><span></span>Live preview</div>
+              <div class="rec-cover"><span class="rec-cover-dot"></span><b>Recording</b><span>The live preview is paused here so it doesn't repeat inside your video.</span></div>
+            </div>
+          </div>
+          <div class="widget">
+            <div class="widget-head">
+              <div><h3>What to record</h3><div class="hint">A whole screen, one window, or an area you drag</div></div>
+              <div class="row gap">
+                <button class="btn ghost sm" id="btnArea"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>Select area</button>
+                <button class="btn ghost sm icon-only" id="btnRefresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+              </div>
+            </div>
+            <div id="areaInfo" class="area-info hidden"><span><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>Recording a selected area</span><button class="link" id="btnClearArea">Use full screen</button></div>
+            <div class="sources" id="sources"><div class="muted">Loading screens…</div></div>
+          </div>
+        </div>
+
+        <div class="col-side">
+          <div class="widget">
+            <div class="widget-head"><h3>Your face</h3><div class="row gap"><span class="status-pill" id="camPill">Camera off</span><label class="switch" title="Turn the camera on or off"><input type="checkbox" id="camOn" checked><span></span></label></div></div>
+            <select id="camSelect" class="full"></select>
+            <div class="field-label">Shape</div>
+            <div class="tiles" id="shapeSeg">
+              <button data-v="circle"><i class="shape circle"></i>Circle</button>
+              <button data-v="rounded"><i class="shape rounded"></i>Rounded</button>
+              <button data-v="square"><i class="shape square"></i>Square</button>
+            </div>
+            <div class="row gap top">
+              <div>
+                <div class="field-label">Corner</div>
+                <div class="corner-pick" id="cornerPick">
+                  <button data-v="top-left" title="Top left"></button><button data-v="top-right" title="Top right"></button>
+                  <button data-v="bottom-left" title="Bottom left"></button><button data-v="bottom-right" title="Bottom right"></button>
+                </div>
+              </div>
+              <div class="grow">
+                <div class="field-label">Size</div>
+                <div class="seg" id="sizeSeg"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button></div>
+                <label class="check"><input type="checkbox" id="mirror" checked> Mirror my camera</label>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row between">
+              <div><div class="label-strong">Blur background</div><div class="hint" id="blurHint">Runs on this PC</div></div>
+              <label class="switch"><input type="checkbox" id="blurOn" checked><span></span></label>
+            </div>
+            <input type="range" id="blurStrength" min="4" max="30" value="12">
+          </div>
+
+          <div class="widget">
+            <div class="widget-head"><h3>Microphone</h3><span class="status-pill" id="micPill">Off</span></div>
+            <select id="micSelect" class="full"></select>
+            <div class="meter"><div class="meter-fill" id="micMeter"></div></div>
+            <div class="row between"><span class="hint" id="micStatus">Speak to test your mic</span></div>
+            <label class="check"><input type="checkbox" id="sysAudio"> Also record computer sound</label>
+          </div>
+
+          <div class="widget">
+            <div class="widget-head"><h3>Quality</h3></div>
+            <div class="tiles q" id="qualitySeg">
+              <button data-v="480"><b>480p</b><span>SD</span></button>
+              <button data-v="720"><b>720p</b><span>HD</span></button>
+              <button data-v="1080"><b>1080p</b><span>Full HD</span></button>
+            </div>
+            <div class="hint" id="qualityHint"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="view" id="view-library">
+      <div class="page-title row between">
+        <div><h1>Library</h1><p id="libCount">Your recordings. Open one to watch it or edit it with AI.</p></div>
+        <div class="row gap"><button class="btn ghost" id="btnOpenFolder">Open folder</button><button class="btn ghost icon-only" id="btnLibRefresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
+      </div>
+      <div class="lib-grid" id="libGrid"></div>
+    </section>
+
+    <!-- STUDIO: preview + versions (left), AI chat (right) -->
+    <section class="view studio" id="view-studio">
+      <div class="studio-left">
+        <div class="studio-head">
+          <button class="btn ghost sm" id="stBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Library</button>
+          <h2 id="stTitle" title=""></h2>
+          <div class="row gap">
+            <button class="btn sm" id="stSaveCopy" title="Save a copy of what is playing (original or a version) anywhere you like"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save a copy</button>
+            <button class="btn ghost sm icon-only" id="stRename" title="Rename"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+            <button class="btn ghost sm icon-only" id="stReveal" title="Show in folder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+            <button class="btn ghost sm icon-only danger-icon" id="stDelete" title="Delete recording"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+          </div>
+        </div>
+
+        <div class="stage card-shadow">
+          <canvas id="stCanvas"></canvas>
+          <div class="stage-pill" id="stPill">Original</div>
+          <div class="stage-loading hidden" id="stLoading"><div class="spinner"></div><span id="stLoadingText"></span></div>
+        </div>
+
+        <div class="activity hidden" id="activity">
+          <div class="act-icon" id="actIcon"><div class="spinner sm"></div></div>
+          <div class="act-text"><b id="actTitle">Working…</b><span id="actDetail"></span></div>
+          <div class="act-bar"><div id="actFill"></div></div>
+        </div>
+
+        <div class="tools">
+          <button class="btn red sm" id="toolAuto" title="Analyse the video and suggest changes"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/></svg>Auto edit</button>
+          <div class="tool-group" title="Remove background noise from your voice (offline AI)">
+            <span class="tool-label"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Noise removal</span>
+            <div class="seg mini" id="toolNoise"><button data-v="">Off</button><button data-v="light">Light</button><button data-v="medium">Medium</button><button data-v="strong">Strong</button></div>
+          </div>
+          <button class="btn ghost sm" id="toolTrim" title="Choose where the video starts and ends"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Trim</button>
+          <button class="btn ghost sm hidden" id="toolAB" title="Compare the cleaned voice with the original">Hearing: after</button>
+          <div class="grow"></div>
+          <label class="tool-group brand-toggle" id="toolBrandWrap" title="Your logo watermark, brand cards and title colours">
+            <span class="tool-label"><span class="brand-dot" id="brandDot"></span>Brand</span>
+            <span class="switch sm"><input type="checkbox" id="toolBrand"><span></span></span>
+          </label>
+        </div>
+
+        <div class="trim-panel hidden" id="trimPanel">
+          <div class="trim-head"><div><b>Trim</b><span class="hint">Drag the white handles, or play to the right moment and use the buttons. Times are on the original recording.</span></div></div>
+          <div class="trim-bar" id="trimBar"><div class="trim-out l" id="trimOutL"></div><div class="trim-keep" id="trimKeep"></div><div class="trim-out r" id="trimOutR"></div><div class="trim-h l" id="trimHL"><i></i></div><div class="trim-h r" id="trimHR"><i></i></div><div class="trim-ph" id="trimPH"></div></div>
+          <div class="trim-row">
+            <button class="btn ghost sm" id="trimSetStart">Start here</button>
+            <div class="trim-vals"><span>Start <b id="trimStartT">0:00.00</b></span><span>End <b id="trimEndT">0:00.00</b></span><span>Length <b id="trimLenT">0 s</b></span></div>
+            <button class="btn ghost sm" id="trimSetEnd">End here</button>
+            <div class="grow"></div>
+            <button class="link" id="trimReset">Reset</button>
+            <button class="btn ghost sm" id="trimCancel">Cancel</button>
+            <button class="btn red sm" id="trimApply">Apply trim</button>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button class="t-btn" id="tPrevFrame" title="Previous frame (←)"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6z" fill="currentColor"/></svg></button>
+          <button class="t-play" id="tPlay" title="Play / pause (Space)"><svg viewBox="0 0 24 24" id="tPlayIcon"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
+          <button class="t-btn" id="tNextFrame" title="Next frame (→)"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6z" fill="currentColor"/></svg></button>
+          <div class="t-time"><b id="tNow">0:00.00</b><span> / </span><span id="tTotal">0:00.00</span></div>
+          <div class="t-frame" id="tFrame">frame 0</div>
+          <div class="grow"></div>
+          <div class="t-legend" id="tLegend"></div>
+        </div>
+        <div class="timeline" id="timeline">
+          <div class="tl-track" id="tlMain"></div>
+          <div class="tl-track small" id="tlLayers"></div>
+          <div class="tl-audio-wrap" id="tlAudioWrap"><span class="tl-label">Audio</span><canvas id="tlAudio" height="68"></canvas></div>
+          <div class="tl-head" id="tlHead"></div>
+        </div>
+
+        <div class="noise-info hidden" id="noiseInfo"></div>
+
+        <div class="versions-head">
+          <div><h3>Versions</h3><div class="hint">Saved edits of this recording. The original never changes.</div></div>
+          <div class="save-box">
+            <div class="save-progress hidden" id="saveProgress"><div class="progress-bar"><div id="saveFill"></div></div><span id="saveText">Saving…</span></div>
+            <button class="btn red" id="stSave" disabled><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><span id="stSaveLabel">Save as version 2</span></button>
+          </div>
+        </div>
+        <div class="versions" id="versions"></div>
+      </div>
+
+      <aside class="chat">
+        <div class="chat-head">
+          <div class="chat-title"><span class="spark"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/></svg></span><div><b>Edit with AI</b><div class="hint" id="chatModel">model</div></div></div>
+          <button class="btn ghost sm icon-only" id="chatNew" title="Start over (clears the chat and the unsaved edit)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="composer">
+          <div class="no-key hidden" id="noKey"><span>Add an AI provider key to start editing.</span><button class="btn sm" id="goSettings">Settings</button></div>
+          <div class="chips" id="attChips"></div>
+          <div class="composer-box">
+            <textarea id="chatInput" rows="1" placeholder="Describe your edit… e.g. cut the first 3 seconds and add my logo top-right"></textarea>
+            <div class="composer-row">
+              <div class="plus-wrap">
+                <button class="icon-btn plus" id="chatPlus" title="Add files, brand parts and more"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+                <div class="plus-menu hidden" id="plusMenu">
+                  <button class="pm-item" id="pmAttach"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg><div><b>Attach files</b><span>Images, music or video clips to use in the edit</span></div></button>
+                  <div class="pm-sep"></div>
+                  <div class="pm-head"><span class="brand-dot" id="pmBrandDot"></span>Brand <button class="link pm-setup" id="pmBrandSetup">Settings</button></div>
+                  <button class="pm-item toggle" data-part="logo"><span class="pm-check"></span><div><b>Logo watermark</b><span id="pmLogoSub">Your logo in a corner of the whole video</span></div></button>
+                  <button class="pm-item toggle" data-part="intro"><span class="pm-check"></span><div><b>Intro card</b><span>3 seconds with your logo before the video</span></div></button>
+                  <button class="pm-item toggle" data-part="outro"><span class="pm-check"></span><div><b>Outro card</b><span>3 seconds with your logo after the video</span></div></button>
+                  <button class="pm-item toggle" data-part="titles"><span class="pm-check"></span><div><b>Brand colours on titles</b><span>Title boxes in your primary colour</span></div></button>
+                  <button class="pm-item" id="pmBrandTitle"><svg viewBox="0 0 24 24"><path d="M4 6h16M12 6v13M8 19h8"/></svg><div><b>Add a branded title…</b><span>Write the words; the AI places it</span></div></button>
+                  <div class="pm-sep"></div>
+                  <button class="pm-item toggle" id="pmVision"><span class="pm-check"></span><div><b>Let the AI see the video</b><span id="pmVisionSub">Sends snapshots with each request, so it can find what is on screen</span></div></button>
+                </div>
+              </div>
+              <button class="vision-chip" id="visionChip" title="The AI gets snapshots of the video with your request, so it can zoom on the right place"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Sees video</span></button>
+              <span class="estimate" id="chatEstimate"></span>
+              <button class="send" id="chatSend" title="Send (Enter)" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="composer-foot" id="composerFoot">Edits preview live; nothing is saved until you press Save.</div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="page-title"><h1>Settings</h1><p>Everything stays on this PC. Only AI edits use the internet.</p></div>
+      <div class="settings-grid">
+        <div class="widget">
+          <h3>Recordings</h3>
+          <div class="field-label">Save folder</div>
+          <div class="row gap"><input type="text" id="saveDir" readonly class="grow"><button class="btn ghost" id="btnPickFolder">Change</button></div>
+          <div class="hint">Recordings are saved as MP4 (H.264 + AAC). Edited versions are saved next to them.</div>
+          <label class="check mt8"><input type="checkbox" id="hideApp"> Hide the FaceCast window from my recordings</label>
+          <div class="hint">Leave this off to demo FaceCast itself: its window then shows in the video like any other app. The recording bar and your face preview are never recorded.</div>
+        </div>
+        <div class="widget ai-widget">
+          <h3>AI editing</h3>
+          <div class="hint">Uses your own key. Your video stays on this PC; only your request (and snapshots, if you turn on "Sees video") is sent.</div>
+          <div class="field-label">Provider</div>
+          <select id="aiProvider" class="full"></select>
+
+          <div class="ai-status" id="aiStatus">
+            <span class="ai-dot"></span>
+            <div class="grow"><b id="aiStatusTitle">Not connected</b><div class="hint" id="aiStatusText">Add your API key to start editing with AI.</div></div>
+            <button class="btn ghost sm" id="btnTestKey">Check</button>
+          </div>
+
+          <div class="ai-spend">
+            <div><div class="spend-num" id="spendNum">$0.00</div><div class="hint" id="spendText">spent with this provider</div></div>
+            <div><div class="spend-num" id="spendReq">0</div><div class="hint">AI requests</div></div>
+            <div><div class="spend-num" id="spendAll">$0.00</div><div class="hint">all providers</div></div>
+          </div>
+          <div class="hint">Worked out by FaceCast from each request at the provider's list price. Your provider's bill is the final word. <button class="link" id="btnResetSpend">Reset</button></div>
+
+          <div class="field-label">API key <span class="key-state" id="keyState"></span></div>
+          <div class="row gap"><input type="password" id="aiKey" class="grow" placeholder="Paste your key"><button class="btn" id="btnSaveKey">Save and check</button></div>
+          <div class="row gap mt8"><button class="link" id="linkGetKey">Get a key</button><button class="link" id="btnClearKey">Remove key</button></div>
+
+          <details class="ai-advanced">
+            <summary>Advanced: model and custom URL</summary>
+            <div id="customUrlRow" class="hidden">
+              <div class="field-label">Base URL</div>
+              <input type="text" id="customBaseUrl" class="full" placeholder="https://openrouter.ai/api/v1">
+            </div>
+            <div class="field-label">Model</div>
+            <input type="text" id="aiModel" class="full">
+          </details>
+        </div>
+        <div class="widget brand-widget">
+          <h3>Brand</h3>
+          <div class="hint">Your logo and colours, used for the watermark, the intro and outro cards and title boxes. Turn it on in any recording with the Brand switch.</div>
+          <div class="brand-row">
+            <div class="logo-box" id="brLogoBox"><img id="brLogo" alt=""><span id="brNoLogo">No logo</span></div>
+            <div class="brand-actions"><button class="btn sm" id="brPick">Choose logo</button><button class="link" id="brRemove">Remove</button><div class="hint">PNG with a transparent background works best.</div></div>
+          </div>
+          <div class="field-label">Brand name</div>
+          <input type="text" id="brName" class="full" placeholder="e.g. Cogntix">
+          <div class="field-label">Colours</div>
+          <div class="colors">
+            <label><input type="color" id="brPrimary"><span>Primary</span></label>
+            <label><input type="color" id="brAccent"><span>Accent</span></label>
+            <label><input type="color" id="brText"><span>Text</span></label>
+          </div>
+          <div class="field-label">Watermark</div>
+          <div class="row gap wm-row">
+            <select id="brPos"><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option></select>
+            <div class="grow"><input type="range" id="brSize" min="5" max="30"><div class="hint">Size <span id="brSizeV"></span>% of width</div></div>
+            <div class="grow"><input type="range" id="brOpacity" min="20" max="100"><div class="hint">Opacity <span id="brOpacityV"></span>%</div></div>
+          </div>
+          <label class="check"><input type="checkbox" id="brIntro"> Intro card (3 seconds)</label>
+          <label class="check"><input type="checkbox" id="brOutro"> Outro card (3 seconds)</label>
+          <label class="check"><input type="checkbox" id="brAuto"> Pre-select my brand in Auto edit</label>
+          <div class="brand-previews"><div><canvas id="brIntroCv" width="1920" height="1080"></canvas><span>Intro</span></div><div><canvas id="brOutroCv" width="1920" height="1080"></canvas><span>Outro</span></div><div class="wm-prev" id="brWmPrev"><img id="brWmLogo" alt=""><span>Watermark</span></div></div>
+        </div>
+        <div class="widget">
+          <h3>Render speed on this PC</h3>
+          <div class="hint">Used for time estimates. FaceCast learns from every version you save.</div>
+          <table class="mini" id="renderTable"></table>
+        </div>
+        <div class="widget about">
+          <div class="about-logo"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#111"/><rect x="7" y="9" width="18" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="21.5" cy="19.5" r="4.5" fill="#111" stroke="#fff" stroke-width="1.8"/><circle cx="10" cy="12" r="1.6" fill="#E8323C"/></svg></div>
+          <h3>FaceCast Recorder <span class="muted">v<span class="appVersion">1.0.0</span></span></h3>
+          <p class="hint">Record demos with your face. Edit them by chatting.</p>
+          <a class="built-by big" href="https://cogntix.com" target="_blank">Built by <b>Cogntix</b> · cogntix.com</a>
+          <div class="row gap top"><button class="btn ghost sm" id="btnOpenLog">Open log file</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay hidden" id="countdown"><div class="count" id="countNum">3</div></div>
+<div class="overlay hidden" id="converting"><div class="card"><div class="spinner"></div><div class="label-strong">Saving your recording</div><div class="hint">Making a smooth MP4 at a steady 30 frames per second</div><div class="progress-bar"><div id="convFill"></div></div><div class="hint" id="convText">Starting…</div></div></div>
+<div class="modal hidden" id="modal"><div class="card"><h3 id="modalTitle"></h3><input type="text" id="modalInput" class="full"><div class="row gap end"><button class="btn ghost" id="modalCancel">Cancel</button><button class="btn" id="modalOk">OK</button></div></div></div>
+<div class="modal hidden" id="autoModal"><div class="card auto-card">
+  <div class="auto-head"><span class="spark"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/></svg></span><div><h3>Auto edit</h3><div class="hint">FaceCast reviews your video and suggests changes. You choose what to apply.</div></div></div>
+  <div id="autoSetup">
+    <label class="ae-opt on"><input type="checkbox" checked disabled><div><b>Check pauses, noise and loudness</b><span>On this PC · free · nothing is uploaded</span></div></label>
+    <label class="ae-opt" id="aeFramesWrap"><input type="checkbox" id="aeFrames"><div><b>Let AI look at the video</b><span id="aeFramesText">Sends snapshots to your AI provider</span></div></label>
+    <label class="ae-opt" id="aeAudioWrap"><input type="checkbox" id="aeAudio"><div><b>Let AI listen for filler words and mistakes</b><span id="aeAudioText">Sends the voice audio to your AI provider</span></div></label>
+    <div class="ae-est" id="aeEst"></div>
+    <div class="ae-bg-note">It runs in the background: keep editing, record something new or open another video. You'll get a message when it's ready.</div>
+    <div class="row gap end"><button class="btn ghost" id="aeCancel">Cancel</button><button class="btn red" id="aeRun">Analyse in background</button></div>
+  </div>
+  <div id="autoRun" class="hidden">
+    <div class="progress-bar big"><div id="aeFill"></div></div>
+    <div class="ae-step" id="aeStep">Starting…</div>
+  </div>
+</div></div>
+<div class="modal hidden" id="savedModal"><div class="card saved-card">
+  <div class="saved-top"><div class="check-dot"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div><h3>Recording saved</h3><div class="hint" id="savedMeta"></div></div></div>
+  <video id="savedVideo" muted playsinline loop></video>
+  <div class="saved-name" id="savedName"></div>
+  <div class="saved-path"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span id="savedPath"></span></div>
+  <div class="saved-actions">
+    <button class="btn red" id="savedEdit"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"/></svg>Edit in Studio</button>
+    <button class="btn" id="savedCopy"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save a copy to…</button>
+    <button class="btn ghost" id="savedPlay">Play</button>
+    <button class="btn ghost" id="savedReveal">Show in folder</button>
+    <div class="grow"></div>
+    <button class="link" id="savedDone">Done</button>
+  </div>
+</div></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="../node_modules/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
+<script src="compositor.js"></script>
+<script src="previewer.js"></script>
+<script src="app.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; style-src 'self' 'unsafe-inline'; script-src 'self' app:">
+<title>FaceCast controller</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; color: #111; font: 13px "Segoe UI", system-ui, sans-serif; overflow: hidden; user-select: none; }
+  .bar { display: flex; align-items: center; gap: 4px; position: absolute; inset: 12px; padding: 0 8px 0 4px; background: #fff; border: 1px solid #E2E2E2; border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.18); overflow: hidden; }
+  .drag { -webkit-app-region: drag; display: flex; align-items: center; gap: 8px; padding: 0 6px; height: 100%; cursor: move; }
+  .grip { width: 8px; height: 22px; background: radial-gradient(#B5B5B3 1.2px, transparent 1.4px) 0 0/4px 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #E8323C; animation: blink 1.2s infinite; }
+  .paused .dot { background: #D97706; animation: none; }
+  @keyframes blink { 50% { opacity: .3 } }
+  .time { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 52px; }
+  .meter { width: 54px; height: 6px; background: #EEEEEC; border-radius: 99px; overflow: hidden; }
+  .meter div { height: 100%; width: 0; background: linear-gradient(90deg, #16A34A, #84CC16 70%, #D97706); transition: width .1s; }
+  .meter.bad { outline: 1px solid #D97706; }
+  button { -webkit-app-region: no-drag; width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: #111; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  button:hover { background: #F0F0EE; }
+  button.off { color: #B0B0AE; }
+
+  button.stop { background: #E8323C; color: #fff; width: 40px; margin-left: 2px; }
+  button.stop:hover { background: #D7193F; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sep { width: 1px; height: 22px; background: #E6E6E4; margin: 0 3px; }
+  .warn { color: #D97706; font-size: 11px; display: none; }
+  .say { display: none; font-size: 12px; font-weight: 600; white-space: nowrap; background: #111; color: #fff; border-radius: 999px; padding: 4px 10px; }
+  .bar.saying .say { display: block; } .bar.saying .meter { display: none; }
+  .bar.saying .warn { display: none; }
+  .size-t { font-size: 13px; font-weight: 800; letter-spacing: -.2px; }
+  button.off { position: relative; } button.off::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: #E8323C; transform: rotate(-40deg); border-radius: 2px; }
+  .slow .warn { display: block; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <div class="drag" title="Drag to move. This bar is not recorded.">
+    <div class="grip"></div><div class="dot"></div><div class="time" id="time">0:00</div>
+    <div class="meter" id="meter" title="Microphone level"><div id="lvl"></div></div>
+    <div class="warn" title="Your PC is dropping frames. Try a lower quality.">slow</div>
+    <div class="say" id="say"></div>
+  </div>
+  <button id="pause" title="Pause / resume (Ctrl+Shift+P)"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+  <button id="mute" title="Mute microphone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <div class="sep"></div>
+  <button id="face" title="Live face preview window on/off (only you see it)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button id="cam" title="Camera on/off in the video"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
+  <button id="corner" title="Move your face to the next corner"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle id="cornerDot" cx="16" cy="16" r="3" fill="currentColor"/></svg></button>
+  <button id="shape" title="Change the shape of your face"><svg viewBox="0 0 24 24"><g id="shapeIco"><circle cx="12" cy="12" r="7"/></g></svg></button>
+  <button id="size" title="Change the size of your face (S, M, L)"><span class="size-t" id="sizeT">M</span></button>
+  <div class="sep"></div>
+  <button class="stop" id="stop" title="Stop and save (Ctrl+Shift+R)"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
+</div>
+<script src="controller.js"></script>
+</body>
+</html>

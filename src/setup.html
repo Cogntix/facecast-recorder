@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; style-src 'self' 'unsafe-inline'; script-src 'self' app:; img-src 'self' app: data:">
+<title>FaceCast Recorder Setup</title>
+<link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<div class="win">
+  <!-- left: animated showcase -->
+  <aside class="show">
+    <div class="show-brand">
+      <svg viewBox="0 0 32 32" class="logo"><rect x="1" y="1" width="30" height="30" rx="9" fill="#fff"/><rect x="7" y="9" width="18" height="12" rx="2" fill="none" stroke="#111" stroke-width="2"/><circle cx="21.5" cy="19.5" r="4.5" fill="#fff" stroke="#111" stroke-width="1.8"/><circle cx="10" cy="12" r="1.6" fill="#E8323C"/></svg>
+      <div><b>FaceCast</b><span>Recorder</span></div>
+    </div>
+
+    <div class="stack">
+      <!-- widget 1: recording with face bubble -->
+      <div class="w w-rec">
+        <div class="w-top"><span class="rec"><i></i>REC</span><span class="time" id="fakeTime">00:12</span></div>
+        <div class="screen">
+          <div class="bar"></div><div class="bar s"></div><div class="blocks"><i></i><i></i><i></i></div>
+          <div class="face"><div class="head"></div><div class="body"></div></div>
+        </div>
+        <div class="w-cap">Screen + your face, any corner</div>
+      </div>
+      <!-- widget 2: mic meter -->
+      <div class="w w-mic">
+        <div class="mic-ico"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+        <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="ok">Hearing you</span>
+      </div>
+      <!-- widget 3: AI edit chat -->
+      <div class="w w-chat">
+        <div class="u">Cut the first 3 seconds and add my logo</div>
+        <div class="a"><span class="sp">✦</span><span class="typing"><i></i><i></i><i></i></span><span class="done">Done. Preview updated live.</span></div>
+        <div class="saved"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Saved as version 2</div>
+      </div>
+    </div>
+
+    <div class="show-foot">Record demos with your face.<br>Edit them by chatting.</div>
+  </aside>
+
+  <!-- right: steps -->
+  <section class="main">
+    <div class="titlebar">
+      <span class="tb-title" id="tbTitle">Setup</span>
+      <div class="tb-btns"><button id="minBtn" title="Minimise"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button><button id="closeBtn" title="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button></div>
+    </div>
+
+    <!-- SETUP: welcome -->
+    <div class="page" id="pWelcome">
+      <div class="eyebrow" id="wEyebrow">Version 1.0.0</div>
+      <h1 id="wTitle">Install FaceCast Recorder</h1>
+      <p class="lead">A simple, offline screen recorder for product demos, with an AI editor that works by chat.</p>
+      <div class="features">
+        <div><span class="fi"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><circle cx="17" cy="14" r="3" fill="currentColor"/></svg></span><div><b>Screen + face</b><small>Any screen, window or area, up to 1080p</small></div></div>
+        <div><span class="fi"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span><div><b>Edit by chat</b><small>Live preview, saved as versions</small></div></div>
+        <div><span class="fi"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><b>Private</b><small>No account, works offline</small></div></div>
+      </div>
+      <div class="loc">
+        <div class="loc-label">Install to</div>
+        <div class="loc-row"><span id="dirText"></span><button class="link" id="dirBtn">Change</button></div>
+      </div>
+      <label class="check"><input type="checkbox" id="optDesktop" checked><span></span>Add a desktop shortcut</label>
+      <div class="actions">
+        <button class="btn red big" id="installBtn">Install</button>
+        <span class="size-line" id="sizeText"></span>
+      </div>
+    </div>
+
+    <!-- progress (both modes) -->
+    <div class="page hidden" id="pProgress">
+      <div class="eyebrow" id="prEyebrow">Installing</div>
+      <h1 id="prTitle">Setting things up…</h1>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="fill" id="ringFill"/></svg>
+        <div class="ring-num"><b id="pctNum">0</b><span>%</span></div>
+      </div>
+      <div class="step" id="stepText">Starting…</div>
+      <div class="tip" id="tip"></div>
+    </div>
+
+    <!-- done -->
+    <div class="page hidden" id="pDone">
+      <div class="check-big"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1 id="dTitle">FaceCast is ready</h1>
+      <p class="lead" id="dText">Find it in the Start menu or on your desktop.</p>
+      <div class="actions">
+        <button class="btn red big" id="openBtn">Open FaceCast</button>
+        <button class="btn ghost big" id="doneClose">Close</button>
+      </div>
+    </div>
+
+    <!-- error -->
+    <div class="page hidden" id="pError">
+      <div class="check-big err">!</div>
+      <h1>Something went wrong</h1>
+      <p class="lead" id="errText"></p>
+      <div class="actions"><button class="btn big" id="retryBtn">Try again</button><button class="btn ghost big" id="errClose">Close</button></div>
+    </div>
+
+    <!-- UNINSTALL: confirm -->
+    <div class="page hidden" id="pUninstall">
+      <div class="eyebrow">Uninstall</div>
+      <h1>Remove FaceCast Recorder?</h1>
+      <p class="lead">The app will be removed from this PC. <b>Your recordings stay</b> in <span id="recDir"></span>.</p>
+      <label class="check"><input type="checkbox" id="optSettings"><span></span>Also remove my settings and saved API keys</label>
+      <div class="actions">
+        <button class="btn red big" id="uninstallBtn">Uninstall</button>
+        <button class="btn ghost big" id="cancelBtn">Keep FaceCast</button>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <span id="footVer">FaceCast Recorder 1.0.0</span>
+      <a href="https://cogntix.com" target="_blank">Built by <b>Cogntix</b> · cogntix.com</a>
+    </footer>
+  </section>
+</div>
+<script src="setup.js"></script>
+</body>
+</html>

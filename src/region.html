@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; style-src 'self' 'unsafe-inline'; script-src 'self' app:">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; cursor: crosshair; background: rgba(0, 0, 0, 0.35); font: 14px "Segoe UI", system-ui, sans-serif; user-select: none; }
+  #sel { position: fixed; border: 2px solid #FFFFFF; outline: 1px dashed #111; background: rgba(255,255,255,0.04); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); display: none; }
+  #size { position: fixed; background: #111; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; display: none; }
+  #help { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); background: #FFFFFF; color: #111; padding: 10px 18px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  #help b { color: #E8323C; }
+</style>
+</head>
+<body>
+<div id="help">Drag to select the area to record · <b>Esc</b> to cancel</div>
+<div id="sel"></div><div id="size"></div>
+<script src="region.js"></script>
+</body>
+</html>

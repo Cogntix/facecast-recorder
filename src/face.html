@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; style-src 'self' 'unsafe-inline'">
+<title>Face preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; user-select: none; font: 600 11px "Segoe UI", system-ui, sans-serif; }
+  .wrap { position: absolute; inset: 0; -webkit-app-region: drag; cursor: move; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .tag { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); background: rgba(17,17,17,.85); color: #fff; padding: 3px 9px; border-radius: 999px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  .wrap:hover .tag { opacity: 1; }
+  .live { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 5px; background: rgba(17,17,17,.7); color: #fff; padding: 3px 8px; border-radius: 999px; }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: #E8323C; }
+</style>
+</head>
+<body><div class="wrap" title="Your face, exactly as it is being recorded. Only you see this window. Drag to move."><canvas id="c" width="400" height="400"></canvas><div class="live"><i></i>Live</div><div class="tag">Only you see this</div></div></body>
+</html>
