@@ -1,0 +1,27 @@
+{
+  "name": "facecast-recorder",
+  "productName": "FaceCast Recorder",
+  "version": "1.0.0",
+  "description": "FaceCast Recorder: offline screen + face-cam demo recorder with AI chat editing. Built by Cogntix.",
+  "main": "main.js",
+  "author": "Cogntix <https://cogntix.com>",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "node scripts/build.js",
+    "dist:store": "electron-builder --config electron-builder.config.js --win appx --x64"
+  },
+  "dependencies": {
+    "@mediapipe/selfie_segmentation": "^0.1.1675465747",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "pe-library": "^2.0.3",
+    "resedit": "^3.1.1"
+  },
+  "homepage": "https://cogntix.com"
+}
