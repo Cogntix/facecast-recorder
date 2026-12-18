@@ -24,7 +24,7 @@ At Cogntix we record a lot of product demos. Most recorders cost a monthly subsc
 
 ## Demo
 
-https://github.com/user-attachments/assets/15fb7d6f-403a-43cc-ab09-7f3c68e40232
+https://github.com/user-attachments/assets/cc6a0351-78b6-449d-826f-642b9660ac10
 
 *A 2½ minute walkthrough recorded and edited with FaceCast itself.*
 
